@@ -1,0 +1,72 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+# Funciones de la calculadora
+def sumar(a, b):
+    return a + b
+
+def restar(a, b):
+    return a - b
+
+def multiplicar(a, b):
+    return a * b
+
+def dividir(a, b):
+    if b == 0:
+        return "Error: No se puede dividir entre cero"
+    return a / b
+
+@app.route("/", methods=["GET", "POST"])
+def calculadora():
+    resultado = ""
+
+    if request.method == "POST":
+        try:
+            num1 = float(request.form["num1"])
+            num2 = float(request.form["num2"])
+            operacion = request.form["operacion"]
+
+            if operacion == "sumar":
+                resultado = sumar(num1, num2)
+            elif operacion == "restar":
+                resultado = restar(num1, num2)
+            elif operacion == "multiplicar":
+                resultado = multiplicar(num1, num2)
+            elif operacion == "dividir":
+                resultado = dividir(num1, num2)
+
+        except ValueError:
+            resultado = "Error: Ingresa números válidos"
+
+    return f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Calculadora Flask</title>
+    </head>
+    <body>
+        <h1>Calculadora con Flask</h1>
+
+        <form method="POST">
+            <input type="number" step="any" name="num1" placeholder="Número 1" required>
+
+            <select name="operacion">
+                <option value="sumar">+</option>
+                <option value="restar">-</option>
+                <option value="multiplicar">*</option>
+                <option value="dividir">/</option>
+            </select>
+
+            <input type="number" step="any" name="num2" placeholder="Número 2" required>
+
+            <button type="submit">Calcular</button>
+        </form>
+
+        <h2>Resultado: {resultado}</h2>
+    </body>
+    </html>
+    """
+
+if __name__ == "__main__":
+    app.run(debug=True)
